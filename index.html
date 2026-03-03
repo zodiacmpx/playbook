@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CCD Playbook — Diagramas Operacionales (HTML nativo)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:rgba(255,255,255,.06);
+      --panel2:rgba(255,255,255,.10);
+      --stroke:rgba(255,255,255,.12);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.70);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --r:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --good:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --info:#7dd3fc;
+      --violet:#a78bfa;
+      --line: rgba(255,255,255,.32);
+      --lineHi: rgba(125,211,252,.95);
+      --laneHead: rgba(255,255,255,.09);
+      --laneBg: rgba(255,255,255,.03);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(125,211,252,.22), transparent 55%),
+        radial-gradient(900px 500px at 80% 0%, rgba(167,139,250,.22), transparent 55%),
+        radial-gradient(800px 500px at 70% 95%, rgba(52,211,153,.12), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+    }
+    header{
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 18px 8px;
+    }
+    .hero{
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      padding: 16px 16px;
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:flex-start;
+    }
+    .hero h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .hero p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+      max-width: 920px;
+    }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .chip{
+      font-size:12px;
+      padding: 7px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.9);
+      white-space:nowrap;
+    }
+    .chip.good{ background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.28); }
+    .chip.warn{ background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.28); }
+    .chip.bad { background: rgba(251,113,133,.14); border-color: rgba(251,113,133,.28); }
+    .chip.info{ background: rgba(125,211,252,.14); border-color: rgba(125,211,252,.28); }
+
+    main{
+      max-width: 1400px;
+      margin: 10px auto 28px;
+      padding: 0 18px;
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap: 12px;
+    }
+
+    .card{
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      min-height: 680px;
+    }
+
+    /* toolbar */
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .tab{
+      appearance:none; border:0; cursor:pointer;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      transition: all .16s ease;
+    }
+    .tab.active{
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      color: var(--text);
+    }
+
+    .controls{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .control{
+      display:flex; gap:8px; align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .control label{
+      font-size:12px; color:var(--muted);
+    }
+    input[type="range"]{ width:160px; }
+    input[type="text"]{
+      width: 220px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      outline:none;
+      font-size: 13px;
+    }
+    .btn{
+      appearance:none; border:0; cursor:pointer;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(125,211,252,.14);
+      border:1px solid rgba(125,211,252,.28);
+      color: var(--text);
+      font-size: 13px;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(125,211,252,.18); }
+    .btn.secondary{
+      background: rgba(167,139,250,.14);
+      border-color: rgba(167,139,250,.28);
+    }
+
+    /* viewer */
+    .viewer{
+      position:relative;
+      height: calc(100vh - 180px);
+      min-height: 620px;
+      background:
+        radial-gradient(900px 450px at 0% 0%, rgba(255,255,255,.06), transparent 60%),
+        radial-gradient(900px 450px at 100% 0%, rgba(255,255,255,.04), transparent 60%),
+        rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+    .canvas{
+      position:absolute; inset:0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .lanes{
+      position:absolute; inset:0;
+    }
+    .lane{
+      position:absolute;
+      top:0; bottom:0;
+      background: var(--laneBg);
+      border-right: 1px solid rgba(255,255,255,.06);
+    }
+    .laneHeader{
+      position:absolute;
+      top:0; left:0; right:0;
+      height: 42px;
+      background: var(--laneHead);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      padding: 0 10px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: rgba(255,255,255,.92);
+      letter-spacing:.15px;
+      backdrop-filter: blur(6px);
+    }
+    .laneBodyHint{
+      position:absolute;
+      top: 50px; left:10px; right:10px;
+      color: rgba(255,255,255,.25);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    /* edges svg */
+    .edges{
+      position:absolute; inset:0;
+      pointer-events:none;
+    }
+
+    /* nodes */
+    .nodes{
+      position:absolute; inset:0;
+    }
+    .node{
+      position:absolute;
+      width: 260px;
+      padding: 10px 10px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      cursor: pointer;
+      user-select:none;
+      transition: transform .10s ease, border-color .14s ease, background .14s ease;
+    }
+    .node:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.22); }
+    .node .t{
+      font-weight: 650;
+      font-size: 12.6px;
+      line-height: 1.25;
+      margin:0;
+    }
+    .node .s{
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.25;
+      color: rgba(255,255,255,.72);
+    }
+    .tagRow{ margin-top: 8px; display:flex; gap:6px; flex-wrap:wrap; }
+    .tag{
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: rgba(255,255,255,.84);
+      font-family: var(--mono);
+    }
+
+    /* types */
+    .type-start{ border-color: rgba(125,211,252,.35); background: rgba(125,211,252,.10); }
+    .type-end  { border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.08); }
+    .type-decision{ border-color: rgba(251,191,36,.35); background: rgba(251,191,36,.08); }
+    .type-risk{ border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.08); }
+    .type-sys{ border-color: rgba(167,139,250,.35); background: rgba(167,139,250,.08); }
+    .type-kpi{ border-color: rgba(14,165,233,.35); background: rgba(14,165,233,.08); }
+    .type-action{ border-color: rgba(125,211,252,.35); background: rgba(125,211,252,.08); }
+
+    /* selection */
+    .node.selected{
+      outline: 2px solid rgba(125,211,252,.70);
+      border-color: rgba(125,211,252,.60);
+      background: rgba(125,211,252,.12);
+    }
+    .node.match{
+      outline: 2px solid rgba(52,211,153,.70);
+      border-color: rgba(52,211,153,.55);
+    }
+
+    /* side panel */
+    .side{
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      height: calc(100vh - 180px);
+      min-height: 620px;
+      display:flex;
+      flex-direction:column;
+    }
+    .sideHead{
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .sideHead h3{
+      margin:0;
+      font-size: 14px;
+    }
+    .sideHead .mini{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .sideBody{
+      padding: 12px 12px;
+      overflow:auto;
+      flex:1;
+    }
+    .kv{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.15);
+      border-radius: 14px;
+      padding: 10px 10px;
+      margin-bottom: 10px;
+    }
+    .kv .k{
+      color: rgba(255,255,255,.65);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .kv .v{
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .mono{ font-family: var(--mono); }
+    .small{ font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    /* hints */
+    .kbd{
+      font-family: var(--mono);
+      font-size: 11px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      padding: 2px 6px;
+      border-radius: 8px;
+      color: rgba(255,255,255,.82);
+    }
+
+    @media (max-width: 1100px){
+      main{ grid-template-columns: 1fr; }
+      .side{ height:auto; min-height: auto; }
+      .viewer{ height: 72vh; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hero">
+    <div>
+      <h1>CCD Playbook — Diagramas Operacionales (HTML nativo, explorables)</h1>
+      <p>
+        Pan: <span class="kbd">arrastrar</span> · Zoom: <span class="kbd">rueda</span> / slider · Click nodo: detalles + resaltar conexiones · Buscar: resalta coincidencias.
+      </p>
+    </div>
+    <div class="chips">
+      <div class="chip good">🎯 Productividad: 6/día</div>
+      <div class="chip info">🧭 Ocupación ≥ 90%</div>
+      <div class="chip warn">⏱️ TME ideal ≤ 60 min</div>
+      <div class="chip warn">📅 Reagend > 30% (dolor)</div>
+      <div class="chip bad">🔥 Complejidad > 100% = Saturación</div>
+      <div class="chip">🧠 Bot: 3 cortes</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-diagram="master">1) Flujo Maestro CCD</button>
+        <button class="tab" data-diagram="dc">2) Desconex / Conex</button>
+        <button class="tab" data-diagram="bot">3) Bot + Pipeline</button>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="search">Buscar</label>
+          <input id="search" type="text" placeholder="ej: reagendamiento, TME, docpack..." />
+        </div>
+        <div class="control">
+          <label for="zoom">Zoom</label>
+          <input id="zoom" type="range" min="45" max="170" value="100" />
+          <span id="zoomLabel" style="font-size:12px;color:var(--muted);">100%</span>
+        </div>
+        <button class="btn" id="fit">Fit</button>
+        <button class="btn secondary" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <div class="canvas" id="canvas">
+        <div class="lanes" id="lanes"></div>
+        <svg class="edges" id="edges" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L9,3 L0,6 Z" fill="rgba(255,255,255,.45)"></path>
+            </marker>
+            <marker id="arrowHi" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L9,3 L0,6 Z" fill="rgba(125,211,252,.95)"></path>
+            </marker>
+          </defs>
+          <g id="edgeLayer"></g>
+        </svg>
+        <div class="nodes" id="nodes"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="sideHead">
+      <div>
+        <h3 id="sideTitle">Detalles del nodo</h3>
+        <div class="mini" id="sideMini">Haz click en un nodo para ver dueño, gatillos y acciones.</div>
+      </div>
+    </div>
+    <div class="sideBody" id="sideBody">
+      <div class="kv">
+        <div class="k">Cómo explorar</div>
+        <div class="v">
+          <ul class="small">
+            <li><b>Click</b> nodo → resalta conexiones + muestra detalles.</li>
+            <li><b>Buscar</b> → resalta nodos que matchean.</li>
+            <li><b>Fit</b> ajusta a la pantalla.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="kv">
+        <div class="k">Atajos mentales CCD (tu estándar)</div>
+        <div class="v small">
+          <div>• Si <span class="mono">Complejidad &gt; 100%</span> → modo saturación (priorizar + escalar + proteger regulatorio).</div>
+          <div>• Si <span class="mono">Ocupación &lt; 90%</span> → o faltan asignaciones/rutas, o falla el registro (estados/timestamps).</div>
+          <div>• Si <span class="mono">Reagend &gt; 30%</span> → revisión estructural por causas raíz.</div>
+          <div>• Meta diaria: <span class="mono">6 tareas/día</span> por brigada.</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ===========================
+   DATASETS (3 diagramas)
+   =========================== */
+
+const DIAGRAMS = {
+  master: {
+    name: "Flujo Maestro CCD — Gestión Integral",
+    width: 2200,
+    height: 1300,
+    lanes: [
+      { id:"cliente", title:"Cliente / Externo", x: 0,   w: 320, hint:"Solicitudes, disponibilidad, acceso, documentación." },
+      { id:"ccd",     title:"CCD / Despachador", x: 320, w: 520, hint:"Prioriza, arma rutas, asigna, monitorea, escala." },
+      { id:"sistemas",title:"Sistemas / Datos",  x: 840, w: 430, hint:"Estados, timestamps, catálogos, KPIs, Power BI." },
+      { id:"brigadas",title:"Brigadas (terreno)",x: 1270,w: 520, hint:"Ejecución, bloqueos, evidencia, cierres." },
+      { id:"jefes",   title:"Jefes / Escalamiento",x: 1790,w: 410, hint:"Recibe briefing, decide refuerzos, destraba causas raíz." },
+    ],
+    nodes: [
+      // Inicio / KPI callouts
+      n("M0","Inicio turno / corte del día","Apertura y contexto operacional.","start","ccd", 360, 90),
+      n("KPI5","KPI: Complejidad >100% = Saturación","Gatillo de refuerzo/escala.","kpi","ccd", 360, 190, ["KPI","Saturación"]),
+      n("M1","Ingreso de demanda","Fallas / Comerciales / Técnicas / Desconex-Conex.","task","ccd", 360, 300, ["Entrada"]),
+      n("M2","Confirmar ID único","OA / Ticket como llave universal.","task","ccd", 360, 400, ["ID"]),
+      n("M3","Validar DocPack mínimo (si aplica)","Evita reagend por falta de información.","task","ccd", 360, 500, ["DocPack"]),
+      n("M4","Clasificar tipo + prioridad","Regulatorio / urgente / normal / comercial.","task","ccd", 360, 600, ["Priorización"]),
+      n("M5","Calcular complejidad operacional","Demanda vs capacidad de brigadas.","sys","sistemas", 900, 300, ["KPI Engine"]),
+      n("M6","¿Complejidad > 100%?","Si sí → modo saturación.","decision","ccd", 360, 720, ["Gatillo"]),
+      n("M7","Modo saturación","Priorizar + escalar + proteger regulatorio.","risk","jefes", 1830, 720, ["Escalar"]),
+      n("M8","Planificar rutas / lotes","Agrupar por zona, cercanía, ventanas.","task","ccd", 360, 860, ["Rutas"]),
+      n("M9","Asignar brigada + lote","Asegurar tareas listas para ejecutar.","task","ccd", 360, 960, ["Asignación"]),
+      n("M10","Ocupación proyectada < 90%?","Si baja: buscar más tareas cercanas.","decision","ccd", 360, 1060, ["Ocupación"]),
+      n("M11","Agregar tareas cercanas / rearmar lote","Evitar tiempo muerto.","action","ccd", 360, 1160, ["Optimización"]),
+      n("M12","Ocupación proyectada > 110%?","Si alta: dividir, redistribuir, pedir apoyo.","decision","ccd", 650, 1060, ["Riesgo"]),
+      n("M13","Redistribuir / dividir lote / pedir apoyo","Mantener estabilidad.","action","ccd", 650, 1160, ["Balanceo"]),
+      // Sistemas: ejecución y data
+      n("S1","Registrar inicio/fin actividad","Timestamp correcto = KPI confiable.","sys","sistemas", 900, 520, ["Timestamps"]),
+      n("S2","Actualizar estado tarea","Programado → Ejecución → Cerrado/Reagendar.","sys","sistemas", 900, 640, ["Estados"]),
+      n("S3","Actualizar KPIs y tablero","Ocupación, productividad, TME, cumplimiento.","sys","sistemas", 900, 760, ["Power BI"]),
+      n("S4","¿Datos incoherentes?","Ocupación baja vs trabajo real → falla registro.","decision","sistemas", 900, 880, ["Calidad Data"]),
+      n("S5","Alerta calidad de data","Corregir estados/timestamps.","risk","sistemas", 900, 980, ["Data QA"]),
+      // Brigadas: ejecución
+      n("B1","Brigada recibe lote + doc + instrucciones","Listo para ejecutar.","task","brigadas", 1320, 460, ["Recepción"]),
+      n("B2","Ejecutar tarea en terreno","Trabajo real (falla/comercial/técnico).","task","brigadas", 1320, 580, ["Ejecución"]),
+      n("B3","¿Bloqueo?","Si hay bloqueo → reagendar con causa.","decision","brigadas", 1320, 700, ["Bloqueo"]),
+      n("B4","Clasificar bloqueo","sin_acceso / cliente_no_estaba / falta_doc / falta_material / clima-peligro / error_ingreso","risk","brigadas", 1320, 820, ["Causa"]),
+      n("B5","Reagendar + evidencia","Volver a planificación con causa y nota.","action","brigadas", 1320, 940, ["Reagendar"]),
+      n("B6","Cerrar tarea + evidencia","Foto/observación + confirmación.","action","brigadas", 1580, 820, ["Cierre"]),
+      n("B7","¿TME > 60 min (constante)?","Si constante, reflejar complejidad real o tipo tarea.","decision","brigadas", 1580, 700, ["TME"]),
+      n("B8","Registrar complejidad real","Normalizar por tipo, incidentes, días particulares.","risk","brigadas", 1580, 940, ["Ajuste"]),
+      // KPI callouts
+      n("KPI1","KPI: Productividad ≥ 6/día","Meta diaria por brigada.","kpi","sistemas", 900, 1080, ["KPI"]),
+      n("KPI2","KPI: Ocupación ≥ 90%","Tiempo laboral con tareas activas.","kpi","sistemas", 900, 1180, ["KPI"]),
+      n("KPI3","KPI: TME ideal ≤ 60 min","No debería ser la constante pasarse.","kpi","sistemas", 1140, 1080, ["KPI"]),
+      n("KPI4","KPI: Reagend > 30% = dolor","Dispara revisión estructural.","kpi","sistemas", 1140, 1180, ["KPI"]),
+      // Jefes: escalamiento/acciones
+      n("J1","Recibir briefing (3 cortes)","Mañana / mediodía / tarde.","task","jefes", 1830, 300, ["Briefing"]),
+      n("J2","¿Reagend > 30%?","Si sí: causas raíz.","decision","jefes", 1830, 420, ["Reagend"]),
+      n("J3","Revisión estructural","DocPack, contacto cliente, errores ingreso, materiales.","risk","jefes", 1830, 520, ["Causa raíz"]),
+      n("J4","¿Brigadas bajo estándar persistentes?","Baja productividad o TME alto sostenido.","decision","jefes", 1830, 620, ["Bajo estándar"]),
+      n("J5","Intervenir brigadas","Coaching, rutas, soporte material/doc.","action","jefes", 1830, 820, ["Mejora"]),
+      n("J6","Definir refuerzo / priorización","Solicitar más brigadas, proteger regulatorio.","action","jefes", 1830, 920, ["Recursos"]),
+      n("END","Cierre turno + aprendizajes","Registrar hallazgos/ajustes.","end","ccd", 650, 1240, ["Cierre"])
+    ],
+    edges: [
+      e("M0","M1"), e("M1","M2"), e("M2","M3"), e("M3","M4"),
+      e("M4","M5"), e("M5","M6"),
+      e("M6","M7","Sí"), e("M7","J6"), e("J6","M8"),
+      e("M6","M8","No"),
+      e("M8","M9"), e("M9","M10"),
+      e("M10","M11","Sí"), e("M11","M12"),
+      e("M10","M12","No"),
+      e("M12","M13","Sí"), e("M13","B1"),
+      e("M12","B1","No"),
+      e("B1","B2"), e("B2","S1"), e("S1","B3"),
+      e("B3","B4","Sí"), e("B4","B5"), e("B5","S2"), e("S2","M8","↺"),
+      e("B3","B6","No"), e("B6","S2"), e("S2","B7"),
+      e("B7","B8","Sí"), e("B8","S3"),
+      e("B7","S3","No"),
+      e("S2","S3"), e("S3","S4"),
+      e("S4","S5","Sí"), e("S5","M8"),
+      e("S4","KPI1","No"),
+      e("KPI1","KPI2"), e("KPI2","KPI3"), e("KPI3","KPI4"),
+      e("KPI4","J1"),
+      e("J1","J2"),
+      e("J2","J3","Sí"), e("J3","M8"),
+      e("J2","J4","No"),
+      e("J4","J5","Sí"), e("J5","M8"),
+      e("J4","END","No")
+    ]
+  },
+
+  dc: {
+    name: "Flujo Desconexiones / Conexiones",
+    width: 1800,
+    height: 1050,
+    lanes: [
+      { id:"cliente", title:"Cliente / Externo", x: 0, w: 360, hint:"Solicitud + disponibilidad + acceso." },
+      { id:"ccd", title:"CCD / Planificación", x: 360, w: 520, hint:"Planilla, validación, asignación, ventanas." },
+      { id:"sistemas", title:"Sistemas / Data", x: 880, w: 420, hint:"Estados, QA, KPI reagend/TME." },
+      { id:"brigadas", title:"Brigadas (terreno)", x: 1300, w: 500, hint:"Confirmación día D, ejecución, evidencia." }
+    ],
+    nodes: [
+      n("D0","Inicio solicitud","Cliente solicita desconexión/conexión.","start","cliente", 40, 120),
+      n("D1","Ingreso en planilla central","ID: OA/Ticket (único).","task","ccd", 420, 120, ["Planilla"]),
+      n("D2","Validar DocPack mínimo","Evitar reagend por falta doc.","task","ccd", 420, 240, ["DocPack"]),
+      n("D3","¿DocPack completo?","Si no: devolver a frente.","decision","ccd", 420, 360),
+      n("D4","Devolver / solicitar docs","Bloqueo: falta_doc.","risk","ccd", 420, 480, ["falta_doc"]),
+      n("D5","Asignar zona / delegación / ventana","Agrupar para ruta.","task","ccd", 420, 600, ["Zonal"]),
+      n("D6","¿Carga > capacidad brigadas?","Si sí: backlog controlado.","decision","ccd", 420, 720, ["Capacidad"]),
+      n("D7","Backlog controlado + priorización","Proteger regulatorio.","risk","ccd", 420, 840, ["Backlog"]),
+      n("D8","Asignar brigada + Programado","Generar lote día.","task","ccd", 700, 600, ["Programado"]),
+      n("D9","Día D: confirmar cliente/acceso","Llamada/confirmación.","task","brigadas", 1340, 200, ["Confirmación"]),
+      n("D10","¿Cliente confirma + acceso OK?","Si no: reagendar.","decision","brigadas", 1340, 320),
+      n("D11","Reagendar por sin_acceso / cliente_no_estaba","Registrar causa + evidencia.","risk","brigadas", 1340, 450, ["sin_acceso","cliente_no_estaba"]),
+      n("D12","Ejecución + timestamp inicio","Trabajo en terreno.","task","brigadas", 1340, 600, ["Inicio"]),
+      n("D13","¿Bloqueo en terreno?","Si sí: reagendar con causa.","decision","brigadas", 1340, 720),
+      n("D14","Causas: falta_doc / falta_material / clima-peligro / error_ingreso","Clasificar para estadística.","risk","brigadas", 1340, 840, ["Causas"]),
+      n("D15","Cerrar + evidencia + timestamp fin","Estado: Cerrado.","action","brigadas", 1540, 600, ["Cierre"]),
+      n("D16","Validación QA (TME/estado)","Datos consistentes.","sys","sistemas", 940, 600, ["QA"]),
+      n("D17","¿Cierre correcto?","Si no: revisar/corregir.","decision","sistemas", 940, 720),
+      n("D18","Pendiente revisión (data)","Corregir estados/timestamps.","risk","sistemas", 940, 840),
+      n("D19","KPI: % Reagendamientos","Si >30% → revisión estructural.","kpi","sistemas", 940, 160, ["KPI"]),
+      n("DEND","Cerrado","Fin del flujo.","end","sistemas", 940, 950)
+    ],
+    edges: [
+      e("D0","D1"), e("D1","D2"), e("D2","D3"),
+      e("D3","D4","No"), e("D4","D2","↺"),
+      e("D3","D5","Sí"),
+      e("D5","D6"),
+      e("D6","D7","Sí"), e("D7","D8"),
+      e("D6","D8","No"),
+      e("D8","D9"),
+      e("D9","D10"),
+      e("D10","D11","No"), e("D11","D8","↺"),
+      e("D10","D12","Sí"),
+      e("D12","D13"),
+      e("D13","D14","Sí"), e("D14","D8","↺"),
+      e("D13","D15","No"),
+      e("D15","D16"),
+      e("D16","D17"),
+      e("D17","D18","No"), e("D18","D16","↺"),
+      e("D17","DEND","Sí"),
+      e("D1","D19") // KPI side
+    ]
+  },
+
+  bot: {
+    name: "Arquitectura Bot + Data Pipeline (3 cortes)",
+    width: 1900,
+    height: 1050,
+    lanes: [
+      { id:"l1", title:"Layer 1 — Fuentes", x: 0, w: 410, hint:"Excel Online, Centrality, GNAT, reportes, canales." },
+      { id:"l2", title:"Layer 2 — Proceso / Calidad", x: 410, w: 520, hint:"Ingesta, limpieza, normalización, QA." },
+      { id:"l3", title:"Layer 3 — KPI Engine", x: 930, w: 400, hint:"Productividad, ocupación, TME, reagend, complejidad." },
+      { id:"l4", title:"Layer 4 — Bot / Reglas", x: 1330, w: 570, hint:"Gatillos, priorización, acciones, briefing 3 cortes." }
+    ],
+    nodes: [
+      n("B0","Fuentes: Excel Online","Planillas (desconex/conex + otras).","task","l1", 40, 140, ["Excel"]),
+      n("B1","Fuentes: Centrality / GNAT","Reporte tareas diarias, estados, tiempos.","task","l1", 40, 270, ["Centrality","GNAT"]),
+      n("B2","Fuentes: Canales operación","Inputs estructurados (#cierre, #bloqueo, etc.).","task","l1", 40, 400, ["Chats"]),
+      n("B3","Ingesta programada","3 cortes: mañana / mediodía / tarde.","sys","l2", 470, 170, ["Scheduler"]),
+      n("B4","Staging (carpeta / BD)","Almacén controlado para refresh.","sys","l2", 470, 310, ["Staging"]),
+      n("B5","Limpieza + duplicados","Fechas, nulos, IDs, duplicados.","sys","l2", 470, 450, ["QA"]),
+      n("B6","Normalización (catálogos)","Zona, brigada, estado, causa bloqueo.","sys","l2", 470, 590, ["Catálogos"]),
+      n("B7","Control calidad de registro","Detecta incoherencias (ocupación vs realidad).","risk","l2", 470, 730, ["Alertas"]),
+      n("K1","KPI: Productividad ≥6/día","Por brigada, por zona.","kpi","l3", 980, 170),
+      n("K2","KPI: Ocupación ≥90%","Tiempo activo.","kpi","l3", 980, 300),
+      n("K3","KPI: TME ≤60 min ideal","Por tipo de tarea.","kpi","l3", 980, 430),
+      n("K4","KPI: Reagend >30%","Causas raíz.","kpi","l3", 980, 560),
+      n("K5","KPI: Complejidad >100%","Saturación.","kpi","l3", 980, 690),
+      n("R1","Rule Engine","Gatillos + prioridades + escalamiento.","task","l4", 1380, 200, ["Reglas"]),
+      n("R2","Clasificador bloqueos","Agrupa causas y top bloqueos.","task","l4", 1380, 340, ["Causas"]),
+      n("R3","Recomendador acciones","Top 10 acciones con dueño + deadline.","task","l4", 1380, 480, ["Acciones"]),
+      n("R4","Generador Briefing 1 página","Semáforo + Top riesgos + Top bloqueos + 10 acciones.","action","l4", 1380, 620, ["Reporte"]),
+      n("R5","Entrega por canal","WhatsApp/Teams/Email (solo ambiente empresa).","action","l4", 1660, 620, ["Entrega"]),
+      n("R6","Log auditoría","Qué se envió, cuándo, a quién.","sys","l4", 1660, 760, ["Audit"]),
+      n("END","Fallback manual","Plantilla operativa si falla bot.","end","l4", 1660, 900, ["Backup"])
+    ],
+    edges: [
+      e("B0","B3"), e("B1","B3"), e("B2","B3"),
+      e("B3","B4"), e("B4","B5"), e("B5","B6"), e("B6","B7"),
+      e("B6","K1"), e("B6","K2"), e("B6","K3"), e("B6","K4"), e("B6","K5"),
+      e("K1","R1"), e("K2","R1"), e("K3","R1"), e("K4","R1"), e("K5","R1"),
+      e("R1","R2"), e("R2","R3"), e("R3","R4"), e("R4","R5"), e("R5","R6"), e("R6","END")
+    ]
+  }
+};
+
+// Helper node + edge builders
+function n(id,title,subtitle,type,lane,x,y,tags=[]){
+  return { id, title, subtitle, type, lane, x, y, w:260, h: 94 + Math.min(24, Math.floor(subtitle.length/60)*12), tags };
+}
+function e(from,to,label=""){
+  return { from, to, label };
+}
+
+/* ===========================
+   RENDER ENGINE (HTML + SVG)
+   =========================== */
+
+const viewer = document.getElementById("viewer");
+const canvas = document.getElementById("canvas");
+const lanesEl = document.getElementById("lanes");
+const nodesEl = document.getElementById("nodes");
+const edgeLayer = document.getElementById("edgeLayer");
+const edgesSvg = document.getElementById("edges");
+
+const tabs = Array.from(document.querySelectorAll(".tab"));
+const zoomSlider = document.getElementById("zoom");
+const zoomLabel = document.getElementById("zoomLabel");
+const searchInput = document.getElementById("search");
+const btnFit = document.getElementById("fit");
+const btnReset = document.getElementById("reset");
+
+const sideTitle = document.getElementById("sideTitle");
+const sideMini = document.getElementById("sideMini");
+const sideBody = document.getElementById("sideBody");
+
+let current = "master";
+let state = { scale: 1, tx: 0, ty: 0 };
+let nodeEls = new Map();
+let selectedId = null;
+let edgeEls = []; // for highlight
+
+function setTransform(){
+  canvas.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+  zoomLabel.textContent = Math.round(state.scale*100) + "%";
+  zoomSlider.value = Math.round(state.scale*100);
+}
+
+function render(diagramId){
+  current = diagramId;
+  selectedId = null;
+  nodeEls.clear();
+  edgeEls = [];
+
+  const d = DIAGRAMS[diagramId];
+
+  // set virtual canvas size
+  canvas.style.width = d.width + "px";
+  canvas.style.height = d.height + "px";
+  edgesSvg.setAttribute("viewBox", `0 0 ${d.width} ${d.height}`);
+  edgesSvg.setAttribute("width", d.width);
+  edgesSvg.setAttribute("height", d.height);
+
+  // lanes
+  lanesEl.innerHTML = "";
+  d.lanes.forEach(l => {
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    lane.style.left = l.x + "px";
+    lane.style.width = l.w + "px";
+
+    const head = document.createElement("div");
+    head.className = "laneHeader";
+    head.textContent = l.title;
+
+    const hint = document.createElement("div");
+    hint.className = "laneBodyHint";
+    hint.textContent = l.hint || "";
+
+    lane.appendChild(head);
+    lane.appendChild(hint);
+    lanesEl.appendChild(lane);
+  });
+
+  // nodes
+  nodesEl.innerHTML = "";
+  d.nodes.forEach(nd => {
+    const div = document.createElement("div");
+    div.className = `node type-${nd.type}`;
+    div.style.left = nd.x + "px";
+    div.style.top = nd.y + "px";
+    div.style.width = nd.w + "px";
+    div.dataset.id = nd.id;
+
+    div.innerHTML = `
+      <div class="t">${escapeHtml(nd.title)}</div>
+      <div class="s">${escapeHtml(nd.subtitle)}</div>
+      <div class="tagRow">${(nd.tags||[]).slice(0,6).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+    `;
+    div.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      selectNode(nd.id);
+    });
+    nodesEl.appendChild(div);
+    nodeEls.set(nd.id, div);
+  });
+
+  // edges
+  edgeLayer.innerHTML = "";
+  d.edges.forEach(ed => {
+    const a = getNodeRect(ed.from);
+    const b = getNodeRect(ed.to);
+    if(!a || !b) return;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+    const {dPath, midX, midY} = orthPath(a, b);
+    path.setAttribute("d", dPath);
+    path.setAttribute("fill","none");
+    path.setAttribute("stroke","var(--line)");
+    path.setAttribute("stroke-width","2");
+    path.setAttribute("marker-end","url(#arrow)");
+    path.dataset.from = ed.from;
+    path.dataset.to = ed.to;
+
+    edgeLayer.appendChild(path);
+    edgeEls.push(path);
+
+    if(ed.label){
+      const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+      t.setAttribute("x", midX);
+      t.setAttribute("y", midY - 6);
+      t.setAttribute("fill","rgba(255,255,255,.72)");
+      t.setAttribute("font-size","12");
+      t.setAttribute("font-family","var(--mono)");
+      t.textContent = ed.label;
+      edgeLayer.appendChild(t);
+    }
+  });
+
+  // default transform
+  state.scale = 1;
+  state.tx = 0;
+  state.ty = 0;
+  setTransform();
+  fitToView();
+
+  // side panel reset
+  sideTitle.textContent = "Detalles del nodo";
+  sideMini.textContent = d.name;
+  // don't wipe your initial help blocks; keep them + add header
+  // (optional: keep as-is)
+  searchInput.value = "";
+  clearMatches();
+}
+
+function getNodeRect(id){
+  const d = DIAGRAMS[current];
+  const nd = d.nodes.find(n=>n.id===id);
+  if(!nd) return null;
+  return { x: nd.x, y: nd.y, w: nd.w, h: 94 }; // approximate; enough for connectors
+}
+
+function orthPath(a,b){
+  // From right-center of A to left-center of B (orthogonal)
+  const x1 = a.x + a.w;
+  const y1 = a.y + a.h/2;
+
+  const x4 = b.x;
+  const y4 = b.y + b.h/2;
+
+  // Midpoint x to route around
+  const pad = 30;
+  let midX = (x1 + x4) / 2;
+
+  // If target is left of source, route with detour
+  if(x4 < x1){
+    midX = x1 + pad;
+  }
+
+  const x2 = midX;
+  const y2 = y1;
+
+  const x3 = midX;
+  const y3 = y4;
+
+  const dPath = `M ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} L ${x4} ${y4}`;
+  return { dPath, midX, midY: y3 };
+}
+
+/* ===========================
+   INTERACTION: select + highlight
+   =========================== */
+
+function selectNode(id){
+  // UI select node
+  if(selectedId && nodeEls.get(selectedId)) nodeEls.get(selectedId).classList.remove("selected");
+  selectedId = id;
+  const el = nodeEls.get(id);
+  if(el) el.classList.add("selected");
+
+  // show details
+  const d = DIAGRAMS[current];
+  const nd = d.nodes.find(n=>n.id===id);
+  if(!nd) return;
+
+  sideTitle.textContent = nd.title;
+  sideMini.textContent = `Diagrama: ${d.name} · Nodo: ${nd.id}`;
+
+  // compute in/out edges
+  const incoming = d.edges.filter(e=>e.to===id).map(e=>e.from);
+  const outgoing = d.edges.filter(e=>e.from===id).map(e=>e.to);
+
+  // highlight edges connected
+  highlightEdges(id);
+
+  // render side content (append below the existing top help cards, but also show the node)
+  // We'll replace content with node details + a small "how-to" block.
+  sideBody.innerHTML = `
+    <div class="kv">
+      <div class="k">Rol / Swimlane</div>
+      <div class="v">${laneTitle(nd.lane)}</div>
+    </div>
+
+    <div class="kv">
+      <div class="k">Qué significa</div>
+      <div class="v">${escapeHtml(nd.subtitle)}</div>
+    </div>
+
+    <div class="kv">
+      <div class="k">Etiquetas</div>
+      <div class="v">${(nd.tags||[]).length ? (nd.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join(" ")) : `<span class="small">Sin etiquetas</span>`}</div>
+    </div>
+
+    <div class="kv">
+      <div class="k">Entradas (nodos previos)</div>
+      <div class="v small">${incoming.length ? incoming.map(x=>`• ${escapeHtml(nodeName(x))}`).join("<br>") : "—"}</div>
+    </div>
+
+    <div class="kv">
+      <div class="k">Salidas (nodos siguientes)</div>
+      <div class="v small">${outgoing.length ? outgoing.map(x=>`• ${escapeHtml(nodeName(x))}`).join("<br>") : "—"}</div>
+    </div>
+
+    <div class="kv">
+      <div class="k">Sugerencia operativa (modo CCD)</div>
+      <div class="v small">${suggestionFor(nd.id)}</div>
+    </div>
+
+    <div class="kv">
+      <div class="k">Tip exploración</div>
+      <div class="v small">Busca palabras clave (ej. <span class="mono">reagend</span>, <span class="mono">TME</span>, <span class="mono">docpack</span>). Usa <span class="mono">Fit</span> si te pierdes.</div>
+    </div>
+  `;
+}
+
+function laneTitle(laneId){
+  const d = DIAGRAMS[current];
+  const l = d.lanes.find(x=>x.id===laneId);
+  return l ? l.title : laneId;
+}
+function nodeName(id){
+  const d = DIAGRAMS[current];
+  const nd = d.nodes.find(n=>n.id===id);
+  return nd ? `${nd.title} (${id})` : id;
+}
+
+function highlightEdges(nodeId){
+  edgeEls.forEach(p=>{
+    const isConnected = (p.dataset.from===nodeId || p.dataset.to===nodeId);
+    if(isConnected){
+      p.setAttribute("stroke","var(--lineHi)");
+      p.setAttribute("stroke-width","3");
+      p.setAttribute("marker-end","url(#arrowHi)");
+    } else {
+      p.setAttribute("stroke","var(--line)");
+      p.setAttribute("stroke-width","2");
+      p.setAttribute("marker-end","url(#arrow)");
+    }
+  });
+}
+
+/* ===========================
+   SEARCH / MATCH
+   =========================== */
+function clearMatches(){
+  nodeEls.forEach(el => el.classList.remove("match"));
+}
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value.trim().toLowerCase();
+  clearMatches();
+  if(!q) return;
+
+  const d = DIAGRAMS[current];
+  d.nodes.forEach(nd=>{
+    const hay = (nd.title + " " + nd.subtitle + " " + (nd.tags||[]).join(" ")).toLowerCase();
+    if(hay.includes(q)){
+      const el = nodeEls.get(nd.id);
+      if(el) el.classList.add("match");
+    }
+  });
+});
+
+/* ===========================
+   PAN / ZOOM
+   =========================== */
+let isPanning = false;
+let panStart = {x:0,y:0, tx:0, ty:0};
+
+viewer.addEventListener("mousedown", (ev)=>{
+  // pan when clicking background
+  if(ev.button !== 0) return;
+  isPanning = true;
+  panStart = { x: ev.clientX, y: ev.clientY, tx: state.tx, ty: state.ty };
+});
+window.addEventListener("mousemove", (ev)=>{
+  if(!isPanning) return;
+  state.tx = panStart.tx + (ev.clientX - panStart.x);
+  state.ty = panStart.ty + (ev.clientY - panStart.y);
+  setTransform();
+});
+window.addEventListener("mouseup", ()=>{ isPanning = false; });
+
+viewer.addEventListener("wheel", (ev)=>{
+  ev.preventDefault();
+  const delta = -ev.deltaY;
+  const zoomFactor = delta > 0 ? 1.06 : 0.94;
+  const newScale = clamp(state.scale * zoomFactor, 0.45, 1.70);
+
+  // zoom toward mouse
+  const rect = viewer.getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const my = ev.clientY - rect.top;
+
+  const wx = (mx - state.tx) / state.scale;
+  const wy = (my - state.ty) / state.scale;
+
+  state.scale = newScale;
+  state.tx = mx - wx * state.scale;
+  state.ty = my - wy * state.scale;
+
+  setTransform();
+}, {passive:false});
+
+zoomSlider.addEventListener("input", ()=>{
+  const val = Number(zoomSlider.value)/100;
+  const rect = viewer.getBoundingClientRect();
+  const mx = rect.width/2;
+  const my = rect.height/2;
+
+  const wx = (mx - state.tx) / state.scale;
+  const wy = (my - state.ty) / state.scale;
+
+  state.scale = clamp(val, 0.45, 1.70);
+  state.tx = mx - wx * state.scale;
+  state.ty = my - wy * state.scale;
+  setTransform();
+});
+
+btnReset.addEventListener("click", ()=>{
+  state.scale = 1; state.tx = 0; state.ty = 0;
+  setTransform();
+  fitToView();
+});
+
+btnFit.addEventListener("click", fitToView);
+
+function fitToView(){
+  const d = DIAGRAMS[current];
+  const vw = viewer.clientWidth;
+  const vh = viewer.clientHeight;
+
+  const margin = 60;
+  const sx = (vw - margin) / d.width;
+  const sy = (vh - margin) / d.height;
+  const s = clamp(Math.min(sx, sy), 0.45, 1.25);
+
+  state.scale = s;
+  state.tx = (vw - d.width*s)/2;
+  state.ty = (vh - d.height*s)/2;
+  setTransform();
+}
+
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+/* ===========================
+   TABS
+   =========================== */
+tabs.forEach(t=>{
+  t.addEventListener("click", ()=>{
+    tabs.forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    render(t.dataset.diagram);
+  });
+});
+
+/* click background clears selection highlight */
+viewer.addEventListener("click", ()=>{
+  if(selectedId && nodeEls.get(selectedId)) nodeEls.get(selectedId).classList.remove("selected");
+  selectedId = null;
+  // reset edge highlighting
+  edgeEls.forEach(p=>{
+    p.setAttribute("stroke","var(--line)");
+    p.setAttribute("stroke-width","2");
+    p.setAttribute("marker-end","url(#arrow)");
+  });
+});
+
+/* ===========================
+   DETAILS HELPERS
+   =========================== */
+function suggestionFor(nodeId){
+  // Micro playbook suggestions to feel "CCD"
+  const map = {
+    "M6":"Si >100%: prioriza regulatorio, congela tareas no críticas, y escala refuerzo (Jefatura/Contratista).",
+    "M10":"Si ocupación proyectada <90%: revisa si faltan tareas listas (doc/material) o si estás subasignando por ruta/ventana.",
+    "S4":"Si datos incoherentes: revisa estados y timestamps; una ocupación falsa te mata el KPI y el diagnóstico.",
+    "B3":"Si bloqueo: registra causa estándar (sin inventar); esa causa es la munición para bajar reagendamientos.",
+    "J2":"Si reagend >30%: arma ranking de causas y ejecuta plan por causa (docpack/contacto/material/error ingreso).",
+    "KPI4":"Reagend >30%: no es 'mala suerte', es falla sistémica (inputs, doc, acceso, promesas al cliente)."
+  };
+  return map[nodeId] || "Define dueño + acción + deadline + evidencia (OA/Ticket). Si no puedes medirlo, no lo puedes defender.";
+}
+
+function escapeHtml(s){
+  return (s||"").replace(/[&<>'"]/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"
+  }[c]));
+}
+
+/* ===========================
+   INIT
+   =========================== */
+render("master");
+</script>
+</body>
+</html>
